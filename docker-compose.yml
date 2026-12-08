@@ -1,0 +1,46 @@
+# Local stack: MySQL + API + web.   docker compose up --build   →   http://localhost:5173
+# For `dotnet run` development, start only the database:   docker compose up -d mysql
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: staydesk
+      MYSQL_USER: staydesk
+      MYSQL_PASSWORD: staydesk # local only; Azure uses Key Vault
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: src/StayDesk.Api/Dockerfile
+    environment:
+      ConnectionStrings__StayDesk: server=mysql;port=3306;database=staydesk;user=staydesk;password=staydesk
+      Database__Migrate: "true"
+      Database__Seed: "true"
+      Assistant__ApiKey: ${ASSISTANT_API_KEY:-}
+      Assistant__Endpoint: ${ASSISTANT_ENDPOINT:-https://api.groq.com/openai/v1}
+      Assistant__Model: ${ASSISTANT_MODEL:-llama-3.3-70b-versatile}
+    ports:
+      - "5080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  mysql-data:

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The domain has no package or project dependencies: it is the core of the onion. -->
+</Project>

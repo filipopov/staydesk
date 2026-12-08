@@ -1,0 +1,29 @@
+---
+description: StayDesk architecture, conventions and how to verify a change
+alwaysApply: true
+---
+
+# StayDesk
+
+A small hotel PMS: ASP.NET Core 10 Web API, EF Core on MySQL, React + Vite frontend, AI assistant via Microsoft.Extensions.AI.
+
+## Layers (onion; dependencies point inward)
+- `src/StayDesk.Domain` — entities and rules. No package or project references. Rules throw `DomainException` with a code from `ErrorCodes`.
+- `src/StayDesk.Application` — use cases (`*Service`), the `IStayDeskDb` port, assistant tools. May use EF Core abstractions and `Microsoft.Extensions.AI.Abstractions`; never the MySQL provider.
+- `src/StayDesk.Infrastructure` — `StayDeskDbContext`, fluent mappings, migrations, AI provider wiring.
+- `src/StayDesk.Api` — controllers, DTOs, problem-details mapping, startup. Controllers stay thin: map request → call a service → map to a DTO.
+
+## Rules
+- Constructor injection only (primary constructors). Services are scoped.
+- Never return entities from controllers; add or extend a record in `Contracts/Dtos.cs`.
+- Never read `DateTime.Now`; take `TimeProvider` and use `clock.Today()`.
+- Anything that books or releases nights goes through `RoomInventory` (`Reserve`/`Release`) inside `ReservationService.WithInventoryRetry`.
+- New domain error → add a code to `ErrorCodes`; decide 409 vs 422 in `ProblemDetailsExceptionHandler`.
+- Assistant tools call the same services as the API and return `{ error, message }` for domain errors instead of throwing.
+- Package versions live only in `Directory.Packages.props`.
+- Schema change → `dotnet ef migrations add <Name> -p src/StayDesk.Infrastructure -s src/StayDesk.Api -o Persistence/Migrations`.
+
+## Verify
+- `dotnet build StayDesk.slnx` (warnings are errors) and `dotnet test StayDesk.slnx` (needs Docker for Testcontainers).
+- `cd web && npm run build` (type-checks).
+- Add a test with every behaviour change: domain rules in `StayDesk.Domain.Tests`, HTTP behaviour in `StayDesk.Api.Tests`.

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StayDesk.Domain/StayDesk.Domain.csproj" />
+    <Project Path="src/StayDesk.Application/StayDesk.Application.csproj" />
+    <Project Path="src/StayDesk.Infrastructure/StayDesk.Infrastructure.csproj" />
+    <Project Path="src/StayDesk.Api/StayDesk.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StayDesk.Domain.Tests/StayDesk.Domain.Tests.csproj" />
+    <Project Path="tests/StayDesk.Api.Tests/StayDesk.Api.Tests.csproj" />
+  </Folder>
+</Solution>
