@@ -15,7 +15,10 @@ export function Assistant() {
   const [error, setError] = useState<string>();
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, busy]);
+  // Braces matter: an effect may only return a cleanup function, and scrollIntoView returns a Promise in newer browsers.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, busy]);
 
   const send = async (text: string) => {
     const content = text.trim();
