@@ -28,7 +28,7 @@ services:
       Database__Seed: "true"
       Assistant__ApiKey: ${ASSISTANT_API_KEY:-}
       Assistant__Endpoint: ${ASSISTANT_ENDPOINT:-https://api.groq.com/openai/v1}
-      Assistant__Model: ${ASSISTANT_MODEL:-llama-3.3-70b-versatile}
+      Assistant__Model: ${ASSISTANT_MODEL:-openai/gpt-oss-120b}
     ports:
       - "5080:8080"
     depends_on:

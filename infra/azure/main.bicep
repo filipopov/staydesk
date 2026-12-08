@@ -25,7 +25,7 @@ param assistantApiKey string = ''
 @description('OpenAI-compatible endpoint, e.g. an Azure OpenAI resource: https://<name>.openai.azure.com/openai/v1')
 param assistantEndpoint string = 'https://api.groq.com/openai/v1'
 
-param assistantModel string = 'llama-3.3-70b-versatile'
+param assistantModel string = 'openai/gpt-oss-120b'
 
 var suffix = uniqueString(resourceGroup().id)
 var databaseName = 'staydesk'

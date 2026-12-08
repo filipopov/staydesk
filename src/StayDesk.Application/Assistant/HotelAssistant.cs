@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.AI;
 using StayDesk.Application.Abstractions;
 
@@ -40,13 +41,22 @@ public sealed class HotelAssistant(IChatClient chatClient, AssistantTools tools,
     }
 
     private string SystemPrompt() => $"""
-        You are the front-desk assistant of StayDesk, a small hotel. Today is {clock.Today():yyyy-MM-dd} ({clock.Today().DayOfWeek}).
+        You are the front-desk assistant of StayDesk, a small hotel. Today is {clock.Today().ToString("dddd yyyy-MM-dd", CultureInfo.InvariantCulture)}.
         Answer staff questions about availability, prices, today's arrivals and departures, and existing reservations.
+        Calendar for the next two weeks (use it, never compute weekdays yourself):
+        {Calendar()}
         Rules:
         - Never guess availability, prices or reservation details: always call a tool and use its result.
-        - Resolve relative dates ("next Friday", "two nights") to yyyy-MM-dd yourself; departure is the check-out date.
+        - Resolve relative dates with the calendar ("Friday" = the first Friday after today, "two nights" = departure two days after arrival); departure is the check-out date.
         - Before calling create_reservation, repeat room type, dates, total price and guest details, and wait for an explicit yes.
         - If a tool returns an error, explain it plainly and suggest an alternative.
         - Be brief. Use prices in EUR.
         """;
+
+    // Language models are unreliable at weekday arithmetic, so the prompt lists real dates.
+    private string Calendar()
+    {
+        var today = clock.Today();
+        return string.Join(", ", Enumerable.Range(0, 14).Select(i => today.AddDays(i).ToString("ddd yyyy-MM-dd", CultureInfo.InvariantCulture)));
+    }
 }

@@ -75,7 +75,7 @@ API reference: http://localhost:5080/scalar (OpenAPI document at `/openapi/v1.js
 
 ```bash
 dotnet user-secrets set Assistant:ApiKey <key> --project src/StayDesk.Api
-# optional: Assistant:Endpoint, Assistant:Model (defaults: Groq, llama-3.3-70b-versatile)
+# optional: Assistant:Endpoint, Assistant:Model (defaults: Groq, openai/gpt-oss-120b)
 # docker compose: ASSISTANT_API_KEY=<key> docker compose up --build
 ```
 
